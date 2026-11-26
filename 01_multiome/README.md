@@ -26,8 +26,7 @@ Produces: Fig. 1b–f; ED Fig. 1, ED Fig. 2, ED Fig. 5.
 ## Notes
 
 - `03_snatac_pseudobulk/ID_map.csv` maps internal specimen IDs to sequencing batches; it is needed to
-  reproduce the covariate tables. Confirm before release that publishing these internal IDs is acceptable
-  under the dbGaP consent (they are not the dbGaP identifiers).
+  reproduce the covariate tables.
 - The 10x ARC ATAC↔GEX barcode translation list (`atac_gex_barcodes.txt`, 24 MB) is **not** committed.
   It ships with CellRanger ARC at `lib/python/atac/barcodes/737K-arc-v1.txt`.
 - `full_bamlist.txt` (absolute paths to per-sample pseudobulk BAMs on the WashU cluster) is not committed;
