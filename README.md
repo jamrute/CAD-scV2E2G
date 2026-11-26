@@ -4,7 +4,7 @@ Code accompanying Amrute, Lee, Eres, Yamawaki *et al.*, *Nature* (2026).
 
 This repository holds the analysis code for a single-cell variant-to-enhancer-to-gene (scV2E2G) map of
 the human coronary artery: paired snRNA/snATAC Multiome profiling of 126,804 nuclei from 44 coronary
-arteries, single-cell caQTL discovery in 88 donors, arrayed CRISPRi Perturb-seq in HCASMCs, and
+arteries, single-cell chromatin accessibility in 88 donors with caQTL mapping in up to 79 genotyped donors, arrayed CRISPRi Perturb-seq in HCASMCs, and
 genome-wide Hi-C in 15 coronary arteries.
 
 ## Repository organization
@@ -12,7 +12,7 @@ genome-wide Hi-C in 15 coronary arteries.
 | Module | Contents | Main figures |
 |---|---|---|
 | [`01_multiome/`](01_multiome) | Multiome QC, ArchR/Seurat integration, peak calling, scE2G enhancer–gene links, LDSC heritability, SMC/EC cell states and the FMC program | Fig. 1; ED 1, 2, 5 |
-| [`02_qtl_discovery/`](02_qtl_discovery) | Genotype processing, pseudobulk RASQUAL caQTLs, multiple-testing calibration, single-cell dynamic (FMC-interaction) caQTLs, scV2E2G map | Fig. 2, 3a; ED 3, 4, 6, 7 |
+| [`02_qtl_discovery/`](02_qtl_discovery) | Genotype processing, pseudobulk RASQUAL caQTLs, multiple-testing calibration, single-cell dynamic (FMC-interaction) caQTLs | Fig. 2; ED 3, 4, 6 |
 | [`03_perturbseq/`](03_perturbseq) | Arrayed CRISPRi Perturb-seq: Mixscape, pseudobulk DE, fgsea, cNMF programs, TF activity, convergent program, CRISPRi validation | Fig. 3; ED 8, 9 |
 | [`04_hic/`](04_hic) | nf-core/hic processing, resolution inference, loop calling, QC, regulatory mosaics, CTCF allelic analyses, HiChIP | Fig. 4, 5; ED 10 |
 
@@ -23,17 +23,20 @@ config/      paths.yaml + params.yaml  (all thresholds used in the paper, in one
 R/           small helpers (config loader, FMC score, plot theme)
 envs/        conda environment files, one per software stack
 resources/   primer/probe tables, gene sets, sample sheets
-docs/        STATUS.md, DATA.md, PUBLISHING.md
+docs/        DATA.md
 figures/     FIGURE_MAP.md — every panel mapped to the script that makes it
 tests/       simulation tests for the statistical reference implementations
 ```
 
 ## How to read this repository
 
-Every script carries one of three labels, listed per file in [`docs/STATUS.md`](docs/STATUS.md):
+Every script carries one of these labels; each module README gives the label for every step:
 
-- **original** — the script as run for the paper, unmodified. Paths are the authors' cluster paths and are
-  kept verbatim so the record matches what was executed.
+- **original** — the script as run for the paper. Paths are the authors' cluster paths and are kept
+  verbatim so the record matches what was executed.
+- **original (cleaned)** — the code that was run, with exploratory sections and dead code removed, steps
+  renamed in run order and file paths between steps made consistent. The model and parameters are
+  unchanged (`02_qtl_discovery/07_dynamic_caqtl`).
 - **`*.reference.*`** — a clean implementation written from the Methods, for steps whose original script is
   not yet in this repository. These reproduce the described procedure but are **not** the code that produced
   the published numbers; they are replaced as original scripts arrive.
@@ -43,8 +46,8 @@ Every script carries one of three labels, listed per file in [`docs/STATUS.md`](
   [nf-core/hic](https://github.com/nf-core/hic), [RASQUAL](https://github.com/natsuhiko/rasqual),
   [LDSC](https://github.com/bulik/ldsc), [FitHiChIP](https://github.com/ay-lab/FitHiChIP)).
 
-Original scripts are left exactly as run rather than edited, so the committed code matches what was
-executed for the paper.
+Apart from the cleaned scripts above and a few bug fixes that do not change results (noted in the
+commit history), original scripts are left as run.
 
 ## Getting started
 
@@ -61,9 +64,8 @@ model formulas), so a parameter can be checked or changed in one place.
 
 ## Tests
 
-`bash tests/run_tests.sh` checks, on simulated data, that the dynamic caQTL mixed model recovers known
-genotype and genotype×FMC effects, that the RASQUAL genome-wide empirical FDR is calibrated, that the CTCF
-circular-permutation test detects planted enrichment, and that the scV2E2G map counts are correct.
+`bash tests/run_tests.sh` checks, on simulated data, that the CTCF circular-permutation test
+(`04_hic/06_ctcf`) detects planted enrichment.
 
 ## Data availability
 

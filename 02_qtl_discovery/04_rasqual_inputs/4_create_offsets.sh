@@ -13,4 +13,4 @@ count="/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/data/celltype_count_mtx"
 peakinfo="/ccdg/Active/analysis/l.paullee/multiome_qtl/common_files/peaks_metadata"
 echo $count
 
-R --vanilla --quiet --args ${count}/CELLTYPE_count_mtx.tsv ${peakinfo}/GC.txt ${count}/CELLTYPE_offset.txt < 4_create_offsets/4_makeOffsets.R > log
+R --vanilla --quiet --args ${count}/CELLTYPE_count_mtx.txt ${peakinfo}/GC.txt ${count}/CELLTYPE_offset.txt < 4_create_offsets/4_makeOffsets.R > log

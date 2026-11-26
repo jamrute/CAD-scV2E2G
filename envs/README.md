@@ -12,6 +12,6 @@ The paper used several distinct software stacks (e.g. Seurat v5 for the tissue a
 | `hic.yml` | 04_hic | Nextflow + nf-core/hic 2.0.0, cooltools 0.7.1, FitHiC 2.0.8, Juicer tools |
 | `ldsc.yml` | 01_multiome/07_ldsc | LDSC 1.0.1 (Python 2.7 fork or Python 3 port) |
 
-Tools installed outside conda (see each module README): Cell Ranger ARC 6.1, Cell Ranger 8.0.0 / 9.0.1, Parse split-pipe 1.6.3, RASQUAL 1.1, RFMix 2.03-r0, OnTAD 1.4, HiCRes 2.0, FitHiChIP 11.0, DFilter, AQuA Tools, scE2G, seq2PRINT.
+Tools installed outside conda (see each module README): Cell Ranger ARC 6.1, Cell Ranger 8.0.0 / 9.0.1, Parse split-pipe 1.6.3, RASQUAL 1.1, RFMix 2.03-r0, OnTAD 1.4, HiCRes 2.0, FitHiChIP 11.0, DFilter, AQuA Tools, scE2G.
 
 > **TODO before release:** replace these hand-written specs with exports from the environments that actually produced the figures (`conda env export --no-builds`, and `renv::snapshot()` or `sessionInfo()` output for R). Store the R session info under `docs/session_info/`.

@@ -1,18 +1,16 @@
 # Genotype processing
 
-`GenotypeMatrix.R` (original) reads the TOPMed-imputed VCFs per chromosome and writes a dosage matrix,
-keeping variants with MAF > 0.05, imputation R² > 0.9 and < 20% missing genotypes.
+`array_qc_plink.sh` is the PLINK 1.9 QC of the Illumina GSA-24v3 array genotypes (GRCh37, 654,027
+variants, 42 people), run before imputation:
 
-The remaining steps are reference implementations written from the Methods and are not the original code:
-
-| Script | Step |
+| Step | Filter / output |
 |---|---|
-| `01_array_qc.reference.sh` | Illumina GSA-24v3 QC: call rate (95% common / 99% rare), HWE, sex check |
-| `02_post_imputation_filter.reference.sh` | TOPMed imputation output filtering → 7,250,405 variants |
-| `03_merge_turner.reference.sh` | Merge with the Turner *et al.* cohort → 5,229,397 shared variants |
-| `04_genotype_pcs.reference.sh` | Genotype PCs used as caQTL covariates (ED Fig. 3a, 3c) |
-| `05_rfmix_local_ancestry.reference.sh` | RFMix 2.03-r0 local ancestry, YRI (n=186) / CEU (n=183) references (ED Fig. 3b) |
+| Sample missingness | remove samples with > 10% missing calls, then > 3% after variant QC |
+| Variant call rate | MAF ≥ 5%: remove > 5% missing; MAF < 5%: remove > 1% missing (626,184 variants pass) |
+| Sex check and relatedness | `--check-sex`, `--genome` (PI_HAT = 1 duplicates); flagged samples removed via `IBS_excluded.txt` |
+| Genotype PCs | `--pca 10` on the cleaned set (ED Fig. 3a, 3c) |
+| Strand and VCFs | strand flip to the GSA-24v3 b37 strand file ([strand.org.uk](https://strand.org.uk/)), per-chromosome bgzipped VCFs for the TOPMed imputation server |
 
-Imputation was done with the TOPMed server (minimac4 1.0.2, Eagle 2.4.1). Note the Methods sentence about
-"imputation R2 < 0.3 and MAF > 0.05" reads as excluding common variants; these scripts assume the intended
-filter, keep R² ≥ 0.3 and MAF > 0.05.
+Imputation (TOPMed server: minimac4 1.0.2, Eagle 2.4.1), post-imputation filtering, the merge with the
+Turner *et al.* cohort and RFMix local ancestry were run on the imputation server or interactively, and are
+described in the Methods rather than scripted here.

@@ -83,7 +83,7 @@ out <- out[,-which(names(out) %in% c("g","s"))]
 #Without counts
 write.table(out, paste0("/ccdg/Active/analysis//l.paullee/multiome_qtl/qtl/data/covariates/",ct,"_cvrts_no_counts.txt"), sep='\t', quote=FALSE, row.names=FALSE, col.names = FALSE)
 #Create count covariates using rasualMakeCovariates
-counts = read.table(paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/data/celltype_count_mtx/",ct,"_count_mtx.tsv"))
+counts = read.table(paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/data/celltype_count_mtx/",ct,"_count_mtx.txt"))
 offset = read.table(paste0("/ccdg/Active/analysis//l.paullee/multiome_qtl/qtl/data/celltype_count_mtx/",ct,"_offset.txt"))
 Y=as.matrix(counts)
 K=as.matrix(offset)
@@ -124,8 +124,8 @@ write.table(out_counts, paste0("/ccdg/Active/analysis//l.paullee/multiome_qtl/qt
 #colnames(pca_result) <- c("Sample", "PC1", "PC2", "PC3", "PC4", "PC5")
 
 # Create a scatter plot of PC1 and PC2
-plt <- ggplot(pca_result, aes(x = PC1, y = PC2)) +
-  geom_point() +
-  xlab("PC1") +
-  ylab("PC2") +
-  ggtitle("PLINK PCA Results")
+#plt <- ggplot(pca_result, aes(x = PC1, y = PC2)) +
+#  geom_point() +
+#  xlab("PC1") +
+#  ylab("PC2") +
+#  ggtitle("PLINK PCA Results")

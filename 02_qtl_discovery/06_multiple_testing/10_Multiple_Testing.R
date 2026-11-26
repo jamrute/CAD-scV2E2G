@@ -1,4 +1,9 @@
-#12/30/23: Exploratory script to test some testing conditions for caQTL to maximize power
+# Genome-wide multiple-testing correction of the pseudobulk RASQUAL caQTLs.
+# Lead-SNP RASQUAL Q-values (log10Q, locus-level BH) are calibrated against the mean of 4 permutation runs
+# (getFDR) to get genome-wide 1/5/10% FDR cut-offs; lead caQTL tables and full-locus significant SNPs are
+# written per cell type. All inputs and outputs are under benchmark_qtl/pseudobulk/rasqual_qtl/results/.
+
+res_dir <- "/ccdg/Active/analysis/l.paullee/multiome_qtl/benchmark_qtl/pseudobulk/rasqual_qtl/results/"
 
 library(dplyr)
 library(ggplot2)
@@ -32,18 +37,17 @@ getFDR <- function(q1, q0, alpha=0.1, z=NULL, subset=NULL){
 
 
 find_caqtl <- function(celltype,subset,covs){
-   original <- read.table(paste0('/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/',celltype,'/QTL_Top_cov7/caQTL_',celltype,'_original_cov_full_test.txt'), sep='\t', header=FALSE, fill=TRUE)
+   original <- read.table(paste0(res_dir,celltype,'/caQTL_',celltype,'_original_cov_full_test.txt'), sep='\t', header=FALSE, fill=TRUE)
    colnames(original) <- c("fID", "rsID", "chrom", "pos", "ref", "alt", "freq", "hwe_x", "IA", "log10Q", "X2", "B", "Delta", "Phi", "overdisperse", "SNP_ID", "no_f_SNP", "no_t_SNP", "null_iter", "alt_iter", "rand_location", "log_likelihood", "convergence_stat", "R2_prio_post_fSNP", "R2_prio_post_rSNP")
    #Drop duplicate,skipped
    original <- original[!duplicated(original), ]
    original <- original[original$rsID != 'SKIPPED',]
    original$pval <- pchisq(original$X2,1,lower=F)
-   original$BF_P <- with(original, ifelse(no_t_SNP * pval > 1, 1, no_t_SNP * pval))
    original$Q <- 10^original$log10Q
    original <- original[order(original$Q),]
 
    #Process Permutation Runs
-   perm <- read.table(paste0('/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/',celltype,'/QTL_Perm_cov7/caQTL_',celltype,'_perm_cov_full.txt'), sep='\t', header=FALSE, fill=TRUE)
+   perm <- read.table(paste0(res_dir,celltype,'/caQTL_',celltype,'_perm_cov_full.txt'), sep='\t', header=FALSE, fill=TRUE)
    colnames(perm) <- c("fID", "rsID", "chrom", "pos", "ref", "alt", "freq", "hwe_x", "IA", "log10Q", "X2", "B", "Delta", "Phi", "overdisperse", "SNP_ID", "no_f_SNP", "no_t_SNP", "null_iter", "alt_iter", "rand_location", "log_likelihood", "convergence_stat", "R2_prio_post_fSNP", "R2_prio_post_rSNP", "index")
    perm <- perm[!duplicated(perm), ]
    perm <- perm[perm$rsID != 'SKIPPED',]
@@ -56,19 +60,15 @@ find_caqtl <- function(celltype,subset,covs){
    #Add P val based on X2 statistic
    perm$pval <- pchisq(perm$X2,1,lower=F)
    perm$Q <- 10^(perm$log10Q)
-   perm$BF_P <- with(perm, ifelse(no_t_SNP * pval > 1, 1, no_t_SNP * pval))
    #perm <- perm[,c("index","Q")]
    perm <- perm[order(perm$pval),]
 
-   #perm_df <- data.frame(perm[perm$index==1,]$Q, perm[perm$index==2,]$Q, perm[perm$index==3,]$Q, perm[perm$index==4,]$Q)
-   perm_df <- data.frame(perm[perm$index==1,]$BF_P, perm[perm$index==2,]$BF_P, perm[perm$index==3,]$BF_P, perm[perm$index==4,]$BF_P)
+   perm_df <- data.frame(perm[perm$index==1,]$Q, perm[perm$index==2,]$Q, perm[perm$index==3,]$Q, perm[perm$index==4,]$Q)
    colnames(perm_df) <- c("run1", "run2", "run3", "run4")
    perm_df <- perm_df %>% mutate(average_perm_q = rowMeans(select(.,c(1:4))))
    
    #BH_Perm_FDR
    
-   FDR_010_cut <- getFDR(original$BF_P, perm_df$average_perm_q, 0.1)
-
    FDR_010_cut <- getFDR(original$Q, perm_df$average_perm_q, 0.1)
    FDR_005_cut <- getFDR(original$Q, perm_df$average_perm_q, 0.05)
    FDR_001_cut <- getFDR(original$Q, perm_df$average_perm_q, 0.01)
@@ -102,9 +102,9 @@ for (ind in c(1,2,3,4))
 	celltype <- c("SMC","Endothelium", "Myeloid", "Fibroblast")[ind]
 	df <- c(SMC, Endo, Myelo, Fibro)
 	print(celltype)
-	write.table(df[ind*3], paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_FDR_010_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
-	write.table(df[(ind*3)-1], paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_FDR_005_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
-	write.table(df[(ind*3)-2], paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_FDR_001_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+	write.table(df[ind*3], paste0(res_dir,celltype,"/",celltype,"_caQTL_FDR_010_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+	write.table(df[(ind*3)-1], paste0(res_dir,celltype,"/",celltype,"_caQTL_FDR_005_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+	write.table(df[(ind*3)-2], paste0(res_dir,celltype,"/",celltype,"_caQTL_FDR_001_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 }
 
 #Full dataframe at 5% fdr
@@ -118,14 +118,14 @@ Endothelium_FDR$caQTL_Cell_Type <- "Endothelium"
 Myeloid_FDR$caQTL_Cell_Type <- "Myeloid"
 Fibroblast_FDR$caQTL_Cell_Type <- "Fibroblast"
 FDR_full <- rbind(SMC_FDR, Endothelium_FDR, Myeloid_FDR, Fibroblast_FDR)
-write.table(FDR_full, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/All_caQTL_FDR_005_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(FDR_full, paste0(res_dir,"All_caQTL_FDR_005_Perm5.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 
 
 
 # Multiple Testing + Extract Full Locus Results
 
 find_caqtl <- function(celltype,subset,covs){
-   original <- read.table(paste0('/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/',celltype,'/QTL_Top_cov7/caQTL_',celltype,'_original_cov_full_test.txt'), sep='\t', header=FALSE, fill=TRUE)
+   original <- read.table(paste0(res_dir,celltype,'/caQTL_',celltype,'_original_cov_full_test.txt'), sep='\t', header=FALSE, fill=TRUE)
    colnames(original) <- c("fID", "rsID", "chrom", "pos", "ref", "alt", "freq", "hwe_x", "IA", "log10Q", "X2", "B", "Delta", "Phi", "overdisperse", "SNP_ID", "no_f_SNP", "no_t_SNP", "null_iter", "alt_iter", "rand_location", "log_likelihood", "convergence_stat", "R2_prio_post_fSNP", "R2_prio_post_rSNP")
    #Drop duplicate,skipped
    original <- original[!duplicated(original), ]
@@ -135,7 +135,7 @@ find_caqtl <- function(celltype,subset,covs){
    original <- original[order(original$Q),]
 
    #Process Permutation Runs
-   perm <- read.table(paste0('/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/',celltype,'/QTL_Perm_cov7/caQTL_',celltype,'_perm_cov_full.txt'), sep='\t', header=FALSE, fill=TRUE)
+   perm <- read.table(paste0(res_dir,celltype,'/caQTL_',celltype,'_perm_cov_full.txt'), sep='\t', header=FALSE, fill=TRUE)
    colnames(perm) <- c("fID", "rsID", "chrom", "pos", "ref", "alt", "freq", "hwe_x", "IA", "log10Q", "X2", "B", "Delta", "Phi", "overdisperse", "SNP_ID", "no_f_SNP", "no_t_SNP", "null_iter", "alt_iter", "rand_location", "log_likelihood", "convergence_stat", "R2_prio_post_fSNP", "R2_prio_post_rSNP", "index")
    perm <- perm[!duplicated(perm), ]
    perm <- perm[perm$rsID != 'SKIPPED',]
@@ -178,7 +178,7 @@ Myelo <- find_caqtl("Myeloid",covs=7)
 Fibro <- find_caqtl("Fibroblast",covs=7)
 
 get_sig <- function(celltype,cutoffs,index){
-	full_locus <- read.table(paste0('/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/',celltype,'/',celltype,'_010_full.txt'), sep='\t', header=FALSE, fill=TRUE)
+	full_locus <- read.table(paste0(res_dir,celltype,'/',celltype,'_010_full.txt'), sep='\t', header=FALSE, fill=TRUE)
 	colnames(full_locus) <- c("fID", "rsID", "chrom", "pos", "ref", "alt", "freq", "hwe_x", "IA", "log10Q", "X2", "B", "Delta", "Phi", "overdisperse", "SNP_ID", "no_f_SNP", "no_t_SNP", "null_iter", "alt_iter", "rand_location", "log_likelihood", "convergence_stat", "R2_prio_post_fSNP", "R2_prio_post_rSNP")
 	full_locus <- full_locus[full_locus$rsID != 'SKIPPED',]
 	full_locus$pval <- pchisq(full_locus$X2,1,lower=F)
@@ -190,24 +190,24 @@ get_sig <- function(celltype,cutoffs,index){
 
 celltype="SMC"
 sig_SMC <- get_sig("SMC",SMC,1)
-write.table(sig_SMC, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_SMC, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 sig_SMC <- get_sig("SMC",SMC,2)
-write.table(sig_SMC, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_SMC, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 
 celltype="Endothelium"
 sig_Endo <- get_sig("Endothelium",Endo,1)
-write.table(sig_Endo, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_Endo, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 sig_Endo <- get_sig("Endothelium",Endo,2)
-write.table(sig_Endo, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_Endo, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 
 celltype="Myeloid"
 sig_Myelo <- get_sig("Myeloid",Myelo,1)
-write.table(sig_Myelo, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_Myelo, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 sig_Myelo <- get_sig("Myeloid",Myelo,2)
-write.table(sig_Myelo, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_Myelo, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 
 celltype="Fibroblast"
 sig_Fibro <- get_sig("Fibroblast",Fibro,1)
-write.table(sig_Fibro, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_Fibro, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_010.txt"), sep='\t', quote=FALSE, row.names=FALSE)
 sig_Fibro <- get_sig("Fibroblast",Fibro,2)
-write.table(sig_Fibro, paste0("/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/",celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)
+write.table(sig_Fibro, paste0(res_dir,celltype,"/",celltype,"_caQTL_full_locus_FDR_005.txt"), sep='\t', quote=FALSE, row.names=FALSE)

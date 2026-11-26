@@ -1,7 +1,6 @@
 # Figure map
 
-Panel → script. `reference` marks a panel whose original script has not yet been supplied (see
-`docs/STATUS.md`).
+Panel → script. `reference` marks a panel whose original script has not yet been supplied.
 
 ## Figure 1 — Coronary artery multiome atlas
 
@@ -20,16 +19,14 @@ Panel → script. `reference` marks a panel whose original script has not yet be
 | 2b | `02_qtl_discovery/06_multiple_testing/10_Multiple_Testing.R` |
 | 2c–d | `02_qtl_discovery/06_multiple_testing/Qtlizer_GWAS.R`; tracks from `01_multiome/02_archr_multiome/bigwig.R` |
 | 2e | GTEx v8 portal data |
-| 2f | `02_qtl_discovery/09_annotation/seq2print_tfbs.md` (external) |
 | 2g | Motif analysis (JASPAR AP-1) |
 | 2h | EMSA, wet-lab |
-| 2i–k | `02_qtl_discovery/07_dynamic_caqtl/` (original script pending; `reference/pme_caqtl.reference.R`) |
+| 2i–k | `02_qtl_discovery/07_dynamic_caqtl/` (`04_poisson_interaction.R`, `05_multiple_testing.R`, `06_`/`07_` plots) |
 
 ## Figure 3 — scV2E2G map and Perturb-seq
 
 | Panel | Script |
 |---|---|
-| 3a | `02_qtl_discovery/08_scV2E2G_map/scV2E2G_map.reference.R` (reference) |
 | 3b | Track plot; scE2G links from `01_multiome/04_scE2G` |
 | 3c | `03_perturbseq/03_crispri_validation/01_qpcr_ddct.reference.R` (reference) |
 | 3d | Schematic |
@@ -66,16 +63,15 @@ Panel → script. `reference` marks a panel whose original script has not yet be
 |---|---|
 | ED 1a–e | `01_multiome/01_rna_preprocessing/qc_plots.R`, `02_archr_multiome/peaks_heatmap.R`, `3_peak_calling_p2g.R` |
 | ED 2a–g | `01_multiome/04_scE2G/02_summarise_scE2G.reference.R` + scE2G benchmarking output |
-| ED 3a–c | `02_qtl_discovery/01_genotypes/` (reference) |
+| ED 3a–c | `02_qtl_discovery/01_genotypes/array_qc_plink.sh` (genotype PCs); RFMix local ancestry run interactively (Methods) |
 | ED 3d–f | `01_multiome/03_snatac_pseudobulk/1_Re_QC.R`, `1_Re_QC_ArchR.r` |
-| ED 3g–k, 3m | `02_qtl_discovery/06_multiple_testing/10_Multiple_Testing.R`, `10_Allelic_Bins.R` |
-| ED 3l | seq2PRINT (external) |
+| ED 3g–k, 3m | `02_qtl_discovery/06_multiple_testing/10_Multiple_Testing.R` |
 | ED 4a–d | `02_qtl_discovery/06_multiple_testing/10_Multiple_Testing.R` (genotype boxplots) |
 | ED 4e–j | `01_multiome/06_cell_states/FMC_characterization.Rmd` (EC panels: confirm source) |
 | ED 4k | EMSA supershift, wet-lab |
 | ED 5a–k | `01_multiome/06_cell_states/FMC_characterization.Rmd` |
 | ED 6a–k | `02_qtl_discovery/07_dynamic_caqtl/` |
-| ED 7a–e | `02_qtl_discovery/08_scV2E2G_map/` + CRISPRi qPCR |
+| ED 7a–e | CRISPRi qPCR |
 | ED 8a–j | `03_perturbseq/01_preprocessing_and_mixscape/arrayed_perturbseq.Rmd` |
 | ED 9a–i | same Rmd + `03_perturbseq/02_cnmf/` |
 | ED 10a | `04_hic/05_mosaics/` (missing) |

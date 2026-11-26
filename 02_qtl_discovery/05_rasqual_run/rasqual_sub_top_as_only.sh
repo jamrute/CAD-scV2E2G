@@ -17,7 +17,6 @@ K="/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/data/celltype_count_mtx/CELL
 X="/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/data/covariates/CELLTYPE_cvrts_counts.bin"
 vcf_file="/ccdg/Active/analysis/l.paullee/multiome_qtl/genotyping/ASVCFs/CELLTYPE_combined_filtered_no_chr.vcf.gz"
 #vcf_file="/ccdg/Active/analysis/l.paullee/coronary_multiome_Final/data/VCF/meta_atac_ASVCFs/${peaks}/CELLTYPE.all.dose.filter.correct.reformat.vcf.gz"
-#out_dir="/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/results/QTL_Meta_8_10_24/CELLTYPE/QTL_Top_covCOVNO"
 out_dir="/ccdg/Active/analysis/l.paullee/multiome_qtl/benchmark_qtl/pseudobulk/rasqual_qtl/results/CELLTYPE"
 peaks="/ccdg/Active/analysis/l.paullee/multiome_qtl/common_files/peaks_metadata/peaks.saf"
 #Param file for 10k
@@ -45,7 +44,7 @@ echo reference snps: $n_rsnp
 echo feature snps: $n_fsnp
 echo feature id: $feat_id
 
-if grep -q $gene_name $out_dir/caQTL_CELLTYPE_original_cov_as_only.txt
+if grep -q $gene_name $out_dir/caQTL_CELLTYPE_original_cov_full_test_as_only.txt
 then 
 echo "Found"
 else
@@ -59,7 +58,7 @@ rasqual \
 -f $gene_name --n_threads 2 \
 -t -p COVNO \
 --as-only \
---force -v >> $out_dir/caQTL_CELLTYPE_original_cov_as_only.txt
+--force -v >> $out_dir/caQTL_CELLTYPE_original_cov_full_test_as_only.txt
 fi
 done
 

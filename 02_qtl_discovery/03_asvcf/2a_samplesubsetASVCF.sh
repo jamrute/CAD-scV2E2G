@@ -15,7 +15,7 @@ sample_list="/ccdg/Active/analysis/l.paullee/multiome_qtl/qtl/data/celltype_coun
 
 # If running further sample subset, then change sample_list
 subset=SUBSET
-if $subset != FULL
+if [ "$subset" != FULL ]
 then
     echo "Using sample list: $sample_list"
 else
