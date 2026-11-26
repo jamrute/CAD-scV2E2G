@@ -23,8 +23,3 @@ remodeling).
 `02_cnmf/01_export_counts.R` and `02_make_h5ad.py` prepare the post-Mixscape counts for cNMF,
 `03_run_cnmf.sh` records the `cnmf prepare/factorize/combine/consensus` calls, and
 `04_annotate_programs.reference.R` maps program gene scores to the six labels and makes the heatmaps.
-
-## Still needed
-
-The guide-to-target barcode map (which guide sequence corresponds to which TSS/enhancer target) and the
-Incucyte export used for Fig. 3e / ED Fig. 8a are not in this repository.
